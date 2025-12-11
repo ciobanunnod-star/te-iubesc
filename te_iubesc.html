@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Te iubesc ❤</title>
+  <style>
+    :root{
+      --bg:#0b0010;
+      --text:#ffd6e6;
+      --kiss-size-min:18px;
+      --kiss-size-max:48px;
+    }
+    html,body{height:100%;margin:0}
+    body{
+      background: radial-gradient(ellipse at center, #18021a 0%, #070007 60%);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      overflow:hidden;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:var(--text);
+    }
+    .center{
+      text-align:center;
+      padding:20px;
+      z-index:3;
+      text-shadow: 0 6px 30px rgba(0,0,0,0.6), 0 1px 0 rgba(255,255,255,0.02);
+    }
+    h1{
+      margin:0;
+      font-size:clamp(28px, 8vw, 84px);
+      letter-spacing:2px;
+      font-weight:900;
+      line-height:1.05;
+    }
+    .hearts{
+      display:block;
+      margin-top:12px;
+      font-size:clamp(20px, 4.5vw, 44px);
+      filter: drop-shadow(0 6px 14px rgba(0,0,0,0.6));
+    }
+
+    /* kisses layer */
+    .kiss-layer{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      z-index:1;
+      overflow:hidden;
+    }
+    .kiss{
+      position:absolute;
+      font-size:24px;
+      transform:translate(-50%,-50%) rotate(0deg);
+      opacity:0.9;
+      will-change: transform, opacity;
+      animation: floatUp linear forwards;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+    }
+    @keyframes floatUp{
+      0%{ transform:translate(var(--tx,0), var(--ty,0)) scale(var(--s,1)) rotate(var(--r,0)); opacity:0.95; }
+      100%{ transform:translate(calc(var(--tx,0) + var(--dx,0)), calc(var(--ty,0) - 110vh)) scale(var(--s,1.05)) rotate(calc(var(--r,0) + 25deg)); opacity:0.02; }
+    }
+
+    /* subtle vignette */
+    :before{
+      content:"";
+      position:fixed;
+      inset:0;
+      background: radial-gradient(40% 40% at 50% 40%, rgba(255,255,255,0.02), transparent 20%),
+                  radial-gradient(60% 60% at 50% 60%, rgba(0,0,0,0.35), rgba(0,0,0,0.6));
+      z-index:2;
+      pointer-events:none;
+    }
+
+    /* small mobile hint */
+    .hint{
+      position:fixed;
+      left:12px;
+      bottom:12px;
+      z-index:4;
+      color:rgba(255,255,255,0.6);
+      font-size:13px;
+      background: rgba(0,0,0,0.25);
+      padding:8px 10px;
+      border-radius:10px;
+      backdrop-filter: blur(6px);
+    }
+  </style>
+</head>
+<body>
+  <div class="kiss-layer" id="kissLayer" aria-hidden="true"></div>
+
+  <div class="center" role="main" aria-label="Mesaj de dragoste">
+    <h1>Te iubesc mult mult<br>inima mea <span aria-hidden="true">❤️❤️❤️❤️❤️</span></h1>
+    <span class="hearts" aria-hidden="true">💋💋💋💋💋</span>
+  </div>
+
+  <div class="hint">Atinge sau dă click pentru mai multe pupici 💋</div>
+
+  <script>
+    // generate kisses on the page with gentle upward float
+    const layer = document.getElementById('kissLayer');
+
+    function rand(min, max){ return Math.random()*(max-min)+min; }
+
+    function makeKiss(x, y, size, delay){
+      const span = document.createElement('span');
+      span.className = 'kiss';
+      span.textContent = '💋';
+      const s = size;
+      const left = x;
+      const top = y;
+      const dx = rand(-10,10) + 'vw';
+      const r = rand(-40,40) + 'deg';
+      span.style.left = left + 'px';
+      span.style.top = top + 'px';
+      span.style.fontSize = s + 'px';
+      span.style.setProperty('--s', (s/32).toFixed(2));
+      span.style.setProperty('--tx', '0px');
+      span.style.setProperty('--ty', '0px');
+      span.style.setProperty('--dx', dx);
+      span.style.setProperty('--r', r);
+      span.style.animationDuration = (rand(8,18)).toFixed(1) + 's';
+      span.style.animationDelay = (delay||0) + 's';
+      layer.appendChild(span);
+      // remove when animation ends
+      span.addEventListener('animationend', ()=> span.remove());
+    }
+
+    // burst a bunch of kisses
+    function burst(n){
+      const w = innerWidth;
+      const h = innerHeight;
+      for(let i=0;i<n;i++){
+        const x = rand(0,w);
+        const y = rand(h*0.25, h*0.9);
+        const size = rand(18,56);
+        const delay = rand(0,4);
+        makeKiss(x,y,size,delay);
+      }
+    }
+
+    // initial gentle fill
+    burst(24);
+
+    // periodically add more
+    setInterval(()=> burst(rand(6,14)), 2200);
+
+    // user interaction adds kisses
+    ['click','touchstart'].forEach(ev=>{
+      window.addEventListener(ev, (e)=>{
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        for(let i=0;i<8;i++){
+          makeKiss(cx + rand(-40,40), cy + rand(-40,40), rand(20,60), rand(0,0.6));
+        }
+      }, {passive:true});
+    });
+
+    // accessibility: allow keyboard to spawn kisses with space
+    window.addEventListener('keydown', (e)=>{
+      if(e.code === 'Space'){
+        const cx = innerWidth/2, cy = innerHeight/2;
+        for(let i=0;i<16;i++) makeKiss(cx + rand(-200,200), cy + rand(-120,120), rand(20,70), rand(0,0.3));
+      }
+    });
+
+    // reduce motion respects prefers-reduced-motion
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if(mq.matches){
+      // clear animations and create static background of kisses
+      layer.innerHTML = '';
+      const cols = Math.max(6, Math.floor(innerWidth/80));
+      const rows = Math.max(4, Math.floor(innerHeight/120));
+      for(let r=0;r<rows;r++){
+        for(let c=0;c<cols;c++){
+          const x = (c+0.5)*(innerWidth/cols);
+          const y = (r+0.5)*(innerHeight/rows);
+          const size = rand(20,42);
+          const span = document.createElement('span');
+          span.className='kiss';
+          span.textContent='💋';
+          span.style.left = x + 'px';
+          span.style.top = y + 'px';
+          span.style.fontSize = size + 'px';
+          span.style.opacity = '0.9';
+          span.style.animation = 'none';
+          layer.appendChild(span);
+        }
+      }
+    }
+
+    // resize handling
+    window.addEventListener('resize', ()=> {
+      // on resize, add a soft burst so layout feels responsive
+      burst(8);
+    });
+  </script>
+</body>
+</html>
