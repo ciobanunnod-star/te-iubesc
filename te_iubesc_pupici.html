@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Te iubesc ❤</title>
+  <style>
+    body{
+      margin:0;
+      height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-family: Arial, sans-serif;
+      color:#ff0066;
+      background: radial-gradient(circle at center, #ffd6e9 0%, #ff9ac2 40%, #ff6fa8 80%);
+      overflow:hidden;
+    }
+
+    h1{
+      text-align:center;
+      font-size:48px;
+      text-shadow:0 0 12px rgba(255,0,90,0.5);
+      z-index:5;
+      position:relative;
+    }
+
+    .kiss{
+      position:fixed;
+      top:-50px;
+      font-size:40px;
+      left:50%;
+      animation: fall linear forwards;
+      pointer-events:none;
+      opacity:0.9;
+      text-shadow: 0 0 10px rgba(0,0,0,0.2);
+    }
+
+    @keyframes fall{
+      0% {
+        transform:translateY(0) rotate(0deg);
+        opacity:1;
+      }
+      100% {
+        transform:translateY(120vh) rotate(40deg);
+        opacity:0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<h1>Te iubesc mult mult<br>inima mea ❤️❤️❤️❤️❤️</h1>
+
+<script>
+function createFallingKiss(){
+  const kiss = document.createElement("div");
+  kiss.classList.add("kiss");
+  kiss.textContent = "💋";
+
+  kiss.style.left = Math.random() * 100 + "vw";
+  kiss.style.fontSize = (25 + Math.random() * 35) + "px";
+  kiss.style.animationDuration = (3 + Math.random() * 4) + "s";
+
+  document.body.appendChild(kiss);
+
+  kiss.addEventListener("animationend", () => kiss.remove());
+}
+
+setInterval(createFallingKiss, 350);
+</script>
+
+</body>
+</html>
